@@ -2,7 +2,6 @@ import Articles from "../components/Articles";
 import Banner from "../components/Banner";
 import Categories from "../components/Categories";
 import OpeningBanner from "../components/OpeningBanner";
-import FeaturedProducts from "../components/FeaturedProducts";
 
 export default function Home() {
   return (
