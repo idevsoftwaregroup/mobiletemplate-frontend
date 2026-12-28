@@ -8,8 +8,6 @@ import Home from "./views/Home";
 import Academy from "./views/Academy";
 import Consulting from "./views/Consulting";
 import Products from "./views/Products";
-import About from "./views/AboutUs";
-import Callus from "./views/ContactUs";
 import Cart from "./views/Cart";
 import Checkout from "./views/Checkout";
 import Login from "./views/Login";
