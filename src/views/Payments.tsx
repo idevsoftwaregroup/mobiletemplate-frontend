@@ -9,11 +9,10 @@ import {
   type PaymentStatus,
 } from "../services/payments.services";
 
-<<<<<<< Updated upstream
-const SERVER_URL = import.meta.env.VITE_SERVER_URL;
-=======
-const SERVER_URL = "http://localhost:3000";
->>>>>>> Stashed changes
+const API_URL = import.meta.env.VITE_API_URL;
+const SERVER_URL =
+  import.meta.env.VITE_SERVER_URL ||
+  (API_URL.endsWith("/api") ? API_URL.slice(0, -4) : API_URL);
 
 function formatPrice(value: string | number): string {
   const amount = Number(value);
@@ -42,6 +41,7 @@ function getPaymentStatusLabel(status: PaymentStatus): string {
     PAID: "پرداخت موفق",
     FAILED: "ناموفق",
     REFUNDED: "بازگشت وجه",
+    NEEDS_CORRECTION: "نیازمند اصلاح رسید",
   };
 
   return labels[status];
