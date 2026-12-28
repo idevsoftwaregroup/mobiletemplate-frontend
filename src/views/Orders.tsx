@@ -50,6 +50,7 @@ function getPaymentStatusLabel(status: PaymentStatus): string {
     PAID: "پرداخت موفق",
     FAILED: "ناموفق",
     REFUNDED: "بازگشت وجه",
+    NEEDS_CORRECTION: "نیازمند اصلاح رسید",
   };
 
   return labels[status];
@@ -278,6 +279,27 @@ export default function Orders() {
                           </p>
                         </div>
                       </div>
+
+                      {order.customerPhone && (
+                        <div className="s12 m6">
+                          <div className="padding">
+                            <small>شماره تماس ثبت‌شده</small>
+                            <p className="no-margin">{order.customerPhone}</p>
+                          </div>
+                        </div>
+                      )}
+
+                      {order.shippingAddress && (
+                        <div className="s12">
+                          <div className="padding">
+                            <small>آدرس تحویل</small>
+                            <p className="no-margin">{order.shippingAddress}</p>
+                            {order.postalCode && (
+                              <small>کد پستی: {order.postalCode}</small>
+                            )}
+                          </div>
+                        </div>
+                      )}
                     </div>
 
                     <div className="divider" />
@@ -342,6 +364,13 @@ export default function Orders() {
                                   <small>
                                     کد پیگیری: {payment.trackingCode}
                                   </small>
+                                </div>
+                              )}
+
+                              {payment.adminNote && (
+                                <div className="surface-container-high round padding margin-top">
+                                  <strong>پیام مدیر</strong>
+                                  <p className="no-margin">{payment.adminNote}</p>
                                 </div>
                               )}
                             </div>
