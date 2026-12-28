@@ -5,11 +5,10 @@ import "../assets/css/checkout.css";
 
 import { useCart } from "../contexts/CartContext";
 
-<<<<<<< Updated upstream
-const SERVER_URL = import.meta.env.VITE_SERVER_URL;
-=======
-const SERVER_URL = "http://localhost:3000";
->>>>>>> Stashed changes
+const API_URL = import.meta.env.VITE_API_URL;
+const SERVER_URL =
+  import.meta.env.VITE_SERVER_URL ||
+  (API_URL.endsWith("/api") ? API_URL.slice(0, -4) : API_URL);
 
 interface CheckoutForm {
   firstName: string;
@@ -88,90 +87,19 @@ export default function Checkout() {
       const token = localStorage.getItem("accessToken");
 
       if (!token) {
-        return (
-          <main
-            className="responsive max"
-            dir="rtl"
-            style={{
-              padding: "24px",
-            }}
-          >
-            {" "}
-            <div className="center-align">
-              {" "}
-              <article className="round medium-elevate">
-                <div
-                  className="padding"
-                  style={{
-                    maxWidth: "520px",
-                    margin: "0 auto",
-                  }}
-                >
-                  {" "}
-                  <div className="center-align">
-                    <div
-                      className="circle primary"
-                      style={{
-                        width: "88px",
-                        height: "88px",
-                        margin: "0 auto",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
-                    >
-                      <i
-                        style={{
-                          fontSize: "48px",
-                        }}
-                      >
-                        account_circle{" "}
-                      </i>{" "}
-                    </div>
+        navigate(`/login?redirect=${encodeURIComponent("/checkout")}`);
+        return;
+      }
 
-                    <div className="space" />
-
-                    <h4 className="no-margin">پروفایل کاربری</h4>
-
-                    <div className="space" />
-
-                    <p className="medium-text">
-                      برای مشاهده اطلاعات پروفایل، ابتدا وارد حساب کاربری خود
-                      شوید.
-                    </p>
-
-                    <p className="small-text">
-                      پس از ورود، می‌توانید اطلاعات حساب و تنظیمات پروفایل خود
-                      را مشاهده کنید.
-                    </p>
-
-                    <div className="space" />
-
-                    <button
-                      type="button"
-                      className="primary responsive"
-                      onClick={() => navigate("/login")}
-                    >
-                      <i>login</i>
-                      <span>ورود به حساب کاربری</span>
-                    </button>
-
-                    <div className="space" />
-
-                    <button
-                      type="button"
-                      className="transparent"
-                      onClick={() => navigate("/")}
-                    >
-                      <i>arrow_back</i>
-                      <span>بازگشت به صفحه اصلی</span>
-                    </button>
-                  </div>
-                </div>
-              </article>
-            </div>
-          </main>
-        );
+      if (
+        !form.firstName.trim() ||
+        !form.lastName.trim() ||
+        !form.phone.trim() ||
+        !form.address.trim() ||
+        !form.postalCode.trim() ||
+        !form.trackingCode.trim()
+      ) {
+        throw new Error("لطفاً تمام اطلاعات ضروری گیرنده و پرداخت را تکمیل کنید.");
       }
 
       /* =========================
@@ -208,7 +136,7 @@ export default function Checkout() {
          CREATE ORDER
       ========================== */
 
-      const response = await fetch(`${SERVER_URL}/api/orders`, {
+      const response = await fetch(`${API_URL}/orders`, {
         method: "POST",
 
         headers: {
@@ -220,10 +148,6 @@ export default function Checkout() {
 
       const data = await response.json().catch(() => null);
 
-      console.log("CREATE ORDER STATUS:", response.status);
-
-      console.log("CREATE ORDER RESPONSE:", data);
-
       if (!response.ok) {
         throw new Error(
           data?.message ||
@@ -231,8 +155,6 @@ export default function Checkout() {
             `Failed to create order (${response.status})`,
         );
       }
-
-      console.log("ORDER CREATED:", data);
 
       clearCart();
       setSuccess(true);
