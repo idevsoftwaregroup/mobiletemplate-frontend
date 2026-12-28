@@ -13,7 +13,8 @@ export type PaymentStatus =
   | "PENDING"
   | "PAID"
   | "FAILED"
-  | "REFUNDED";
+  | "REFUNDED"
+  | "NEEDS_CORRECTION";
 
 export interface OrderUser {
   id: string;
@@ -68,6 +69,12 @@ export interface Order {
   updatedAt: string;
   paymentStatus: PaymentStatus;
   status: OrderStatus;
+  customerFirstName: string | null;
+  customerLastName: string | null;
+  customerPhone: string | null;
+  shippingAddress: string | null;
+  postalCode: string | null;
+  customerNote: string | null;
   items: OrderItem[];
   user?: OrderUser;
   payments: OrderPayment[];
@@ -77,40 +84,22 @@ function getToken(): string | null {
   return localStorage.getItem("accessToken");
 }
 
-function getCurrentUserId(): string | null {
-  const storedUser = localStorage.getItem("user");
-
-  if (!storedUser) {
-    return null;
-  }
-
-  try {
-    const user = JSON.parse(storedUser);
-
-    return user?.id ?? null;
-  } catch {
-    return null;
-  }
-}
-
-export async function getOrders(): Promise<Order[]> {
+function getAuthHeaders(): HeadersInit {
   const token = getToken();
 
   if (!token) {
     throw new Error("AUTH_REQUIRED");
   }
 
-  const userId = getCurrentUserId();
+  return {
+    Authorization: `Bearer ${token}`,
+  };
+}
 
-  if (!userId) {
-    throw new Error("اطلاعات کاربر پیدا نشد.");
-  }
-
+export async function getOrders(): Promise<Order[]> {
   const response = await fetch(`${API_URL}/orders`, {
     method: "GET",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+    headers: getAuthHeaders(),
   });
 
   const data = await response.json().catch(() => null);
@@ -125,22 +114,19 @@ export async function getOrders(): Promise<Order[]> {
       ? data.orders
       : [];
 
-  return orders.filter((order) => order.userId === userId);
+  // The backend scopes normal users to their own orders and allows admins
+  // to read all orders. Do not rely on client-side filtering for security.
+  return orders;
 }
 
 export async function getOrderById(id: string): Promise<Order> {
-  const token = getToken();
-
-  if (!token) {
-    throw new Error("AUTH_REQUIRED");
-  }
-
-  const response = await fetch(`${API_URL}/orders/${id}`, {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${token}`,
+  const response = await fetch(
+    `${API_URL}/orders/${encodeURIComponent(id)}`,
+    {
+      method: "GET",
+      headers: getAuthHeaders(),
     },
-  });
+  );
 
   const data = await response.json().catch(() => null);
 
@@ -148,5 +134,5 @@ export async function getOrderById(id: string): Promise<Order> {
     throw new Error(data?.message || "Failed to fetch order.");
   }
 
-  return data;
+  return data as Order;
 }
