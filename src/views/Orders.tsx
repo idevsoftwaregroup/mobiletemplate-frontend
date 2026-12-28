@@ -88,7 +88,13 @@ export default function Orders() {
       }
     };
 
-    loadOrders();
+    void loadOrders();
+
+    const refreshInterval = window.setInterval(() => {
+      void loadOrders();
+    }, 20000);
+
+    return () => window.clearInterval(refreshInterval);
   }, [token]);
 
   // User is not logged in
