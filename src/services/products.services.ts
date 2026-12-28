@@ -1,5 +1,15 @@
 const API_URL = import.meta.env.VITE_API_URL;
 
+function getToken(): string {
+  const token = localStorage.getItem("accessToken");
+
+  if (!token) {
+    throw new Error("AUTH_REQUIRED");
+  }
+
+  return token;
+}
+
 export interface Product {
   id: string;
 
