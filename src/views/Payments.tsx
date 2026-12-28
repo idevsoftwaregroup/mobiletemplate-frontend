@@ -139,7 +139,13 @@ export default function Payments() {
       }
     };
 
-    loadPayments();
+    void loadPayments();
+
+    const refreshInterval = window.setInterval(() => {
+      void loadPayments();
+    }, 20000);
+
+    return () => window.clearInterval(refreshInterval);
   }, [token]);
 
   /*
